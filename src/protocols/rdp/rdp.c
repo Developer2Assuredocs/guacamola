@@ -623,6 +623,12 @@ static int guac_rdp_handle_connection(guac_client* client) {
         int connection_closing;
         do {
 
+            /* Break if FreeRDP has recorded a connection error */
+            if (freerdp_get_last_error(GUAC_RDP_CONTEXT(rdp_inst)) != FREERDP_ERROR_SUCCESS) {
+                wait_result = -1;
+                break;
+            }
+
             /* Handle any queued FreeRDP events (this may result in RDP messages
              * being sent), aborting later if FreeRDP event handling fails */
             if (!guac_rdp_handle_events(rdp_client))
